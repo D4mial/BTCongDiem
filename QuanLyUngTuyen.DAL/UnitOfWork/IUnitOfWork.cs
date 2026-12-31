@@ -8,6 +8,7 @@ namespace QuanLyUngTuyen.DAL.UnitOfWork
         ISkillRepository Skills { get; }
         IJobRepository Jobs { get; }
 
+        int SaveChanges();
         void BeginTransaction();
         void Commit();
         void Rollback();

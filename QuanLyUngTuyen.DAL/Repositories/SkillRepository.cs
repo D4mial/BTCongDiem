@@ -1,33 +1,30 @@
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using QuanLyUngTuyen.DAL.Context;
 using QuanLyUngTuyen.DAL.Repositories.Interfaces;
 using QuanLyUngTuyen.DTO;
 
 namespace QuanLyUngTuyen.DAL.Repositories
 {
-    public class SkillRepository : RepositoryBase, ISkillRepository
+    public class SkillRepository : ISkillRepository
     {
-        public SkillRepository(SqlConnection connection, Func<SqlTransaction?> transactionProvider)
-            : base(connection, transactionProvider)
+        private readonly CandidatesDbContext _context;
+
+        public SkillRepository(CandidatesDbContext context)
         {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
         public List<Skill> GetAll()
         {
-            var skills = new List<Skill>();
-            const string sql = "SELECT SkillNo, SkillName FROM dbo.Skill ORDER BY SkillNo ASC;";
-
-            using SqlCommand cmd = CreateCommand(sql);
-            using SqlDataReader reader = cmd.ExecuteReader();
-            while (reader.Read())
-            {
-                skills.Add(new Skill
+            return _context.Skills
+                .AsNoTracking()
+                .OrderBy(s => s.SkillNo)
+                .Select(s => new Skill
                 {
-                    SkillNo = reader.GetInt32(0),
-                    SkillName = reader.GetString(1)
-                });
-            }
-
-            return skills;
+                    SkillNo = s.SkillNo,
+                    SkillName = s.SkillName
+                })
+                .ToList();
         }
     }
 }

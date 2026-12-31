@@ -9,7 +9,7 @@ namespace QuanLyUngTuyen.BLL.Services
     {
         private readonly IUnitOfWorkFactory _unitOfWorkFactory;
 
-        public CandidateService() : this(new SqlUnitOfWorkFactory())
+        public CandidateService() : this(new EfUnitOfWorkFactory())
         {
         }
 
@@ -57,6 +57,7 @@ namespace QuanLyUngTuyen.BLL.Services
 
                 int newCvNo = uow.Candidates.Insert(candidate);
                 uow.Candidates.ReplaceSkills(newCvNo, skillIds ?? Enumerable.Empty<int>());
+                uow.SaveChanges();
                 uow.Commit();
                 return newCvNo;
             }
@@ -89,6 +90,7 @@ namespace QuanLyUngTuyen.BLL.Services
 
                 uow.Candidates.Update(candidate);
                 uow.Candidates.ReplaceSkills(candidate.CVNo, skillIds ?? Enumerable.Empty<int>());
+                uow.SaveChanges();
                 uow.Commit();
             }
             catch
@@ -112,6 +114,7 @@ namespace QuanLyUngTuyen.BLL.Services
 
                 uow.Candidates.DeleteSkills(cvNo);
                 uow.Candidates.Delete(cvNo);
+                uow.SaveChanges();
                 uow.Commit();
             }
             catch

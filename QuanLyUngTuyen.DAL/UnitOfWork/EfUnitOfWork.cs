@@ -1,37 +1,38 @@
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore.Storage;
+using QuanLyUngTuyen.DAL.Context;
 using QuanLyUngTuyen.DAL.Repositories;
 using QuanLyUngTuyen.DAL.Repositories.Interfaces;
 
 namespace QuanLyUngTuyen.DAL.UnitOfWork
 {
-    public class SqlUnitOfWork : IUnitOfWork
+    public class EfUnitOfWork : IUnitOfWork
     {
-        private readonly SqlConnection _connection;
-        private SqlTransaction? _transaction;
+        private readonly CandidatesDbContext _context;
+        private IDbContextTransaction? _transaction;
         private ICandidateRepository? _candidates;
         private ISkillRepository? _skills;
         private IJobRepository? _jobs;
         private bool _disposed;
 
-        public SqlUnitOfWork(string connectionString)
+        public EfUnitOfWork(CandidatesDbContext context)
         {
-            if (string.IsNullOrWhiteSpace(connectionString))
-            {
-                throw new ArgumentException("Chuỗi kết nối không được để trống.", nameof(connectionString));
-            }
-
-            _connection = new SqlConnection(connectionString);
-            _connection.Open();
+            _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
         public ICandidateRepository Candidates =>
-            _candidates ??= new CandidateRepository(_connection, () => _transaction);
+            _candidates ??= new CandidateRepository(_context);
 
         public ISkillRepository Skills =>
-            _skills ??= new SkillRepository(_connection, () => _transaction);
+            _skills ??= new SkillRepository(_context);
 
         public IJobRepository Jobs =>
-            _jobs ??= new JobRepository(_connection, () => _transaction);
+            _jobs ??= new JobRepository(_context);
+
+        public int SaveChanges()
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            return _context.SaveChanges();
+        }
 
         public void BeginTransaction()
         {
@@ -41,7 +42,7 @@ namespace QuanLyUngTuyen.DAL.UnitOfWork
                 throw new InvalidOperationException("Transaction đã được bắt đầu.");
             }
 
-            _transaction = _connection.BeginTransaction();
+            _transaction = _context.Database.BeginTransaction();
         }
 
         public void Commit()
@@ -105,7 +106,7 @@ namespace QuanLyUngTuyen.DAL.UnitOfWork
                 }
             }
 
-            _connection.Dispose();
+            _context.Dispose();
             _disposed = true;
             GC.SuppressFinalize(this);
         }

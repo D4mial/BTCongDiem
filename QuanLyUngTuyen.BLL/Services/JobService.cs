@@ -8,7 +8,7 @@ namespace QuanLyUngTuyen.BLL.Services
     {
         private readonly IUnitOfWorkFactory _unitOfWorkFactory;
 
-        public JobService() : this(new SqlUnitOfWorkFactory())
+        public JobService() : this(new EfUnitOfWorkFactory())
         {
         }
 
