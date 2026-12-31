@@ -1,0 +1,11 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="QuanLyUngTuyen.GUI/QuanLyUngTuyen.GUI.csproj" />
+  <Project Path="QuanLyUngTuyen.BLL/QuanLyUngTuyen.BLL.csproj" />
+  <Project Path="QuanLyUngTuyen.DAL/QuanLyUngTuyen.DAL.csproj" />
+  <Project Path="QuanLyUngTuyen.DTO/QuanLyUngTuyen.DTO.csproj" />
+</Solution>
